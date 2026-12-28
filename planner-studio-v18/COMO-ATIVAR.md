@@ -1,0 +1,60 @@
+# Feito em Forma, Planner Studio v18
+
+Esta versão junta o site atual com as mudanças do `planner-v2` (assistente de pedidos, colunas personalizadas e categorias). Ela usa o mesmo login e o mesmo banco Supabase. Nenhuma tabela é apagada ou recriada.
+
+## Publicar
+
+1. No site atual, use **Backup JSON (restaurável)** no menu e guarde o arquivo. No site antigo esse backup traz só os orçamentos. Estoque e financeiro têm o próprio botão de cópia.
+2. No GitHub, guarde uma cópia dos arquivos atuais do repositório.
+3. Descompacte o ZIP e envie **o conteúdo** dele para a raiz do repositório, onde fica o `index.html`.
+4. O `config.js` já é o mesmo que você usa. Nunca publique a chave `service_role`.
+5. **Só se for criar colunas novas no quadro** e ainda não tiver feito isso no planner-v2: execute uma vez `ATIVAR-COLUNAS-PERSONALIZADAS-v16.sql` no SQL Editor do Supabase. O resto funciona sem ele.
+6. Abra o site e recarregue a página uma ou duas vezes, para trocar a versão guardada no aparelho.
+7. Já na versão nova, abra **Backup e dados** no menu e baixe o backup completo, que inclui produtos, estoque e financeiro.
+
+Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso, mova para uma etapa padrão os pedidos que estiverem em colunas criadas por você.
+
+## O que mudou
+
+- **Clicar em um pedido** abre a ficha com total, quanto foi pago e quanto falta. Dá para registrar um pagamento ali mesmo, com opção de desfazer.
+- **Pedidos cadastrados** tem abas (em orçamento, em produção, a receber, finalizados, stand-by) e colunas Total, Pago e Falta, que podem ser ordenadas.
+- **Financeiro** mostra quem falta pagar. **Estoque** tem busca, entrada ou saída rápida e lista de compras.
+- **Tema claro ou escuro**: botão no fim do menu. A escolha fica salva em cada aparelho.
+- **Celular**: a tela não fica mais reduzida a 75%.
+- **Backup**: restaurar adiciona apenas o que falta. Registros atuais não são alterados.
+
+## Pedidos cadastrados: filtrar e baixar
+
+1. Acesse **Pedidos cadastrados** no menu e abra **Filtros**.
+2. Use a busca, a prioridade, o prazo e **Todas as etapas → Finalizado**, conforme necessário.
+3. Opcionalmente, escolha o **mês de finalização** que aparece após selecionar a etapa Finalizado. Sem mês definido, o filtro mostra todos os finalizados, independentemente do mês.
+4. Clique em **Baixar lista em Excel**. A planilha conterá **somente os pedidos mostrados após a combinação dos filtros** (com abas Orçamentos, Resumo Financeiro, Por Etapa e Itens Calculadora).
+5. O botão **Orçamentos em Excel (.xlsx)**, em Backup e dados no menu, continua exportando **todos os orçamentos**, sem considerar filtros.
+
+O mês de finalização é calculado pela última entrada na etapa Finalizado no histórico do pedido; se não houver esse histórico, utiliza a data de última atualização. Não substitui conciliação contábil.
+
+## Estoque: selecionar produtos salvos
+
+1. Abra **Estoque → + Cadastrar item**.
+2. No campo **Selecionar um produto já cadastrado**, selecione um item salvo anteriormente na Calculadora ou no Quadro de Pedidos. O nome, o tipo e o material são aproveitados; ajuste a quantidade real e os custos antes de salvar.
+3. Se o produto já estiver no estoque, o formulário abre o registro existente para edição, evitando duplicações.
+4. Para cadastrar um insumo ou peça nova que não exista na lista, deixe **Novo item / preenchimento manual** e preencha os campos.
+5. Produtos vinculados sincronizam a **quantidade** com o cadastro usado pela Calculadora. O sistema não subtrai automaticamente a quantidade quando um pedido é finalizado.
+
+**Importante:** o Catálogo não aparece mais como módulo do Planner, mas a tabela interna `studio_products` **não deve ser apagada**. Ela continua armazenando os produtos anteriores e permite a seleção no Estoque.
+
+## Financeiro e Indicadores
+
+- O Financeiro lê os dados dos pedidos diretamente da tabela `quotes`, mostra bruto, custo, lucro estimado, recebido e a receber, além dos lançamentos de caixa.
+- Indicadores mostram os gráficos de evolução mensal de pedidos finalizados, margem estimada e distribuição por etapa.
+- Os cálculos de lucro dependem dos custos registrados; não representam lucro contábil líquido de impostos ou despesas não lançadas.
+
+## Verificações rápidas
+
+- Entre com sua conta e confirme que não há botão de visitante, nem aba Catálogo.
+- Confira o filtro de Finalizado e um mês específico; exporte o Excel e compare o número de linhas com a lista filtrada.
+- Abra o Estoque, selecione um produto antigo, preencha a quantidade e salve; verifique o vínculo ao reabrir.
+- Confira o Financeiro e os Indicadores sem criar pedidos duplicados.
+- No celular, use **☰** para abrir o menu completo. Os atalhos da barra inferior incluem Pedidos, Assistente, Calcular, Financeiro e Estoque.
+
+A exportação Excel é realizada no navegador e depende do carregamento da biblioteca ExcelJS; requer conexão quando a biblioteca não está em cache. Não publique planilhas com dados de clientes no repositório público.

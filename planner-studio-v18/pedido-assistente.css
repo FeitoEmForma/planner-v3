@@ -1,0 +1,21 @@
+/* Assistente de pedidos. Cores vêm das variáveis de visual-v18.css. */
+.assistant-workspace[hidden]{display:none!important}
+.assistant-shell{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.assistant-chat,.assistant-result{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:20px;min-width:0}
+.assistant-messages{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:18px}
+.assistant-bubble{flex:none;background:var(--soft-2);border-radius:12px;padding:11px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:94%}
+.assistant-human{align-self:flex-end;background:var(--soft);max-height:120px;overflow:auto;font-size:13px}
+.assistant-compose{display:grid;gap:8px}.assistant-compose-label,.assistant-field span{font-size:13px;color:var(--muted)}
+.assistant-compose textarea,.assistant-field input,.assistant-field textarea,.assistant-field select{width:100%;min-width:0;border:1px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);padding:10px 12px;font-size:15px;min-height:44px}
+.assistant-compose textarea{min-height:210px;resize:vertical;line-height:1.5}.assistant-compose textarea::placeholder{color:var(--muted-2)}.assistant-compose-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.assistant-result-header h2{font-size:18px;font-weight:600;margin:0 0 2px}.assistant-result-header p{font-size:14px;color:var(--muted);margin:0 0 18px}.assistant-preview-empty{font-size:14px;color:var(--muted);background:var(--soft-2);border-radius:12px;padding:36px 20px;text-align:center}
+.assistant-field{display:grid;gap:5px;align-content:start}.assistant-identity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.assistant-item{border-top:1px solid var(--line);padding:16px 0;margin-top:8px}.assistant-item-title{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.assistant-item-title>div{flex:1;min-width:0}.assistant-item-title strong{font-weight:600}.assistant-item-title small{display:block;font-size:13px;color:var(--muted)}
+.assistant-number{color:var(--muted);font-weight:600}.assistant-match{font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--warn-bg);color:var(--warn)}.assistant-match.ok{background:var(--ok-bg);color:var(--ok)}
+.assistant-item-fields{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:10px;margin-top:10px}.assistant-item-cost{font-size:13px;color:var(--muted);margin:8px 0 0}.assistant-notes{margin:4px 0 16px}
+.assistant-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:var(--soft-2);border-radius:12px;padding:14px 16px}.assistant-totals small{display:block;font-size:13px;color:var(--muted)}.assistant-totals strong{font-size:16px;font-variant-numeric:tabular-nums}
+.assistant-alert,.assistant-success{font-size:14px;border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--warn-bg);color:var(--warn)}.assistant-success{background:var(--ok-bg);color:var(--ok)}
+.assistant-confirm{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px}.assistant-confirm[hidden]{display:none}.assistant-confirm input{width:18px;height:18px;flex:none;accent-color:var(--primary)}
+.assistant-save{width:100%;margin-top:16px}.assistant-save-status{font-size:13px;color:var(--muted);margin:8px 0 0}
+@media(max-width:1100px){.assistant-shell{grid-template-columns:1fr}}
+@media(max-width:640px){.assistant-chat,.assistant-result{padding:16px}.assistant-identity{grid-template-columns:1fr}.assistant-item-title{flex-wrap:wrap}.assistant-item-fields{grid-template-columns:1fr 1fr}.assistant-item-fields .assistant-field:first-child{grid-column:1/-1}.assistant-totals{grid-template-columns:1fr 1fr}.assistant-compose textarea,.assistant-field input,.assistant-field textarea,.assistant-field select{font-size:16px}}
