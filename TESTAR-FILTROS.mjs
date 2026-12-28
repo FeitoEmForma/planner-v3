@@ -14,7 +14,8 @@ const quotes=[
   {code:'FF-3',client:'Carla',product:'Boneco',priority:'media',status:'enviado',updatedAt:'2026-10-26T10:00:00Z',history:[]},
   {code:'FF-4',client:'Daniel',product:'Logo',priority:'alta',status:'finalizado',updatedAt:'2026-10-28T10:00:00Z',history:[]}
 ];
-const context={quotes,currentView:'list',listGroup:'all',$:id=>({value:fields[id]}),normalize:x=>String(x||'').toLowerCase(),isLate:()=>false,isSoon:()=>false,followupDue:()=>false,byDate:()=>0};
+const archived=new Set();
+const context={quotes,currentView:'list',listGroup:'all',isArchived:q=>archived.has(q.code),$:id=>({value:fields[id]}),normalize:x=>String(x||'').toLowerCase(),isLate:()=>false,isSoon:()=>false,followupDue:()=>false,byDate:()=>0};
 vm.createContext(context);
 vm.runInContext('function filteredQuotes(){'+match[1]+'\n};this.filteredQuotes=filteredQuotes',context);
 
@@ -32,4 +33,8 @@ const excel=source.slice(source.indexOf('async function exportExcel('),source.in
 assert.match(excel,/const exportedQuotes=Array\.isArray\(selected\)\?selected:quotes/);
 assert.match(excel,/for\(const q of exportedQuotes\)/);
 assert.match(excel,/exportExcel\(items\)/);
+archived.add('FF-2');
+assert.equal(context.filteredQuotes().length,3,'Pedido de mês fechado deve sair da lista e ficar no Histórico');
+fields.statusFilter='finalizado';fields.completionMonthFilter='2026-09';
+assert.deepEqual(Array.from(context.filteredQuotes(),q=>q.code),['FF-2'],'Escolher o mês deve mostrar os pedidos dele');
 console.log('OK: filtros combinados de etapa, mês de conclusão, busca e prioridade; exportação usa apenas resultados filtrados.');

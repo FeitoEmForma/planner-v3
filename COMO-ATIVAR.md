@@ -23,6 +23,13 @@ Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso,
 - **Celular**: a tela não fica mais reduzida a 75%.
 - **Backup**: restaurar adiciona apenas o que falta. Registros atuais não são alterados.
 
+## Histórico mensal
+
+- Quando o mês vira, os pedidos finalizados no mês anterior saem sozinhos do quadro e da lista. Nada é apagado nem movido no banco.
+- Em **Histórico mensal**, no menu, cada mês mostra faturamento, valor recebido, quanto falta e lucro estimado. O botão **Baixar mês em Excel** gera a planilha daquele mês.
+- O mês é o da última entrada na etapa Finalizado. Para corrigir, abra o pedido e altere **Finalizado em**.
+- Pedido finalizado com saldo em aberto continua aparecendo na aba **A receber**.
+
 ## Pedidos cadastrados: filtrar e baixar
 
 1. Acesse **Pedidos cadastrados** no menu e abra **Filtros**.
