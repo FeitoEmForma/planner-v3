@@ -1,4 +1,4 @@
-const CACHE='feito-em-forma-online-studio-v19';
+const CACHE='feito-em-forma-online-studio-v20';
 const ASSETS=['./','./index.html','./style.css','./app.js','./studio-enhancements.css','./visual-v18.css','./studio-enhancements.js','./pedido-assistente.css','./pedido-assistente.js','./pedido-assistente-parser.js','./icone.svg','./icone-192.png','./icone-512.png','./manifest.webmanifest','./calculadora/index.html','./calculadora/assets/js/app.js','./calculadora/assets/js/catalogo.js','./calculadora/assets/css/styles.css','./calculadora/assets/css/redesign.css','./calculadora/assets/css/embedded.css','./calculadora/assets/css/catalogo.css','./calculadora/assets/css/visual-v18.css','./calculadora/assets/img/brand-symbol.svg','./calculadora/assets/img/logo-feito-em-forma.png','./calculadora/assets/img/favicon.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));

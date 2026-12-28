@@ -64,8 +64,10 @@
   const localMonth = v => {const d=new Date(v);return Number.isNaN(d.getTime())?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;};
   // Um pedido sai do quadro sozinho quando vira o mês em que foi finalizado. Nada muda no banco:
   // a separação é calculada pela data de finalização guardada no histórico do pedido.
-  const isArchived = q => {if(q.status!=='finalizado')return false;const month=localMonth(completedAt(q));return !!month&&month<todayYmd().slice(0,7);};
-  const hasCompletionDate = q => (q.history||[]).some(h=>h.to==='finalizado');
+  // A pessoa também pode guardar antes da virada: a marca `archived` fica na última entrada em Finalizado.
+  const storedByHand = q => q.status==='finalizado'&&(q.history||[]).filter(h=>h.to==='finalizado').at(-1)?.archived===true;
+  const isArchived = q => {if(q.status!=='finalizado')return false;if(storedByHand(q))return true;const month=localMonth(completedAt(q));return !!month&&month<todayYmd().slice(0,7);};
+  const hasCompletionDate = q => (q.history||[]).some(h=>h.to==='finalizado'&&!h.estimated);
   const monthName = key => {const text=new Date(`${key}-15T12:00:00`).toLocaleDateString('pt-BR',{month:'long'});return text[0].toUpperCase()+text.slice(1);};
   const timestamp = v => (new Date(v).getTime()||0);
   const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2,11)}`;
@@ -98,7 +100,7 @@
       paidAmount:safeNumber(src.paidAmount),notes:String(src.notes||'').slice(0,1800),
       createdAt:src.createdAt && !Number.isNaN(Date.parse(src.createdAt))?src.createdAt:nowIso(),
       updatedAt:src.updatedAt && !Number.isNaN(Date.parse(src.updatedAt))?src.updatedAt:nowIso(),
-      history:Array.isArray(src.history)?src.history.slice(-40).map(h=>({at:String(h.at||nowIso()),from:String(h.from||'').slice(0,40),to:validStatus(h.to)})):[],
+      history:Array.isArray(src.history)?src.history.slice(-40).map(h=>({at:String(h.at||nowIso()),from:String(h.from||'').slice(0,40),to:validStatus(h.to),...(h.archived===true?{archived:true}:{}),...(h.estimated===true?{estimated:true}:{})})):[],
       calculatorData:src.calculatorData && typeof src.calculatorData==='object' && !Array.isArray(src.calculatorData) ? src.calculatorData : null
     };
   }
@@ -434,8 +436,10 @@
       const items=matches.filter(q=>q.status===s.id);
       const sum=items.reduce((n,q)=>n+totalOf(q),0);
       const isEmpty=items.length===0;
-      return `<section class="board-column" data-status="${html(s.id)}" style="--status:${html(s.color)}" aria-label="${html(s.label)}"><div class="column-top"><div class="column-heading"><span class="status-dot"></span>${html(s.label)}<span class="column-count">${items.length}</span></div><div class="column-actions"><div class="column-total">${money(sum)}</div><button class="new-in-column" data-add-status="${s.id}" type="button">+ Adicionar pedido</button></div></div><div class="cards">${items.map(quoteCard).join('')}${isEmpty?'<div class="empty-column">Nenhum pedido nesta etapa</div>':''}${s.id==='finalizado'&&archivedCount?`<button type="button" class="column-history" data-open-history>${archivedCount} de meses anteriores no Histórico</button>`:''}</div></section>`;
+      return `<section class="board-column" data-status="${html(s.id)}" style="--status:${html(s.color)}" aria-label="${html(s.label)}"><div class="column-top"><div class="column-heading"><span class="status-dot"></span>${html(s.label)}<span class="column-count">${items.length}</span></div><div class="column-actions"><div class="column-total">${money(sum)}</div><button class="new-in-column" data-add-status="${s.id}" type="button">+ Adicionar pedido</button></div></div><div class="cards">${items.map(quoteCard).join('')}${isEmpty?'<div class="empty-column">Nenhum pedido nesta etapa</div>':''}${s.id==='finalizado'&&archivedCount?`<button type="button" class="column-history" data-open-history>${archivedCount} no Histórico mensal</button>`:''}</div></section>`;
     }).join('');
+    const ready=quotes.filter(q=>q.status==='finalizado'&&!isArchived(q)).length;
+    $('storeFinished').hidden=!ready;$('storeFinished').textContent=`Exportar finalizados (${ready})`;
     renderMonthNotice();syncBoardScroll();
   }
   // Barra de rolagem acima das colunas, sempre à vista, ligada à rolagem do quadro.
@@ -454,7 +458,7 @@
     box.hidden=!closed.length||localStorage.getItem(noticeKey())===month;
     if(box.hidden)return;
     box.dataset.month=month;
-    box.innerHTML=`<p><b>${monthName(month)} fechou com ${money(closed.reduce((n,q)=>n+totalOf(q),0))} em ${closed.length} pedido(s).</b> Eles saíram do quadro e continuam salvos no Histórico mensal.</p><div><button type="button" class="button secondary" data-notice="open">Ver ${monthName(month).toLowerCase()}</button><button type="button" class="button quiet" data-notice="close">Dispensar</button></div>`;
+    box.innerHTML=`<p><b>${monthName(month)} fechou com ${money(closed.reduce((n,q)=>n+totalOf(q),0))} em ${closed.length} pedido(s).</b> Eles saíram do quadro e continuam salvos no Histórico mensal.</p><div><button type="button" class="button primary" data-notice="export">Baixar Excel</button><button type="button" class="button secondary" data-notice="open">Ver ${monthName(month).toLowerCase()}</button><button type="button" class="button quiet" data-notice="close">Dispensar</button></div>`;
   }
   const historySum=items=>({total:items.reduce((n,q)=>n+totalOf(q),0),paid:items.reduce((n,q)=>n+paidOf(q),0),due:items.reduce((n,q)=>n+dueOf(q),0),net:items.reduce((n,q)=>n+netOf(q),0)});
   const historyItems=month=>quotes.filter(q=>q.status==='finalizado'&&(!month||localMonth(completedAt(q))===month)).sort((a,b)=>timestamp(completedAt(b))-timestamp(completedAt(a)));
@@ -484,13 +488,38 @@
       return `<section class="history-year"><h2 class="history-title">${year}</h2><div class="list-view"><table class="data-table"><thead><tr><th>Mês</th><th class="num">Pedidos</th><th class="num">Faturamento</th><th class="num">Recebido</th><th class="num">Falta</th></tr></thead><tbody>${keys.map(key=>{const items=months.get(key),s=historySum(items);return `<tr data-month="${key}" tabindex="0"><td class="c-client"><div class="table-client">${monthName(key)}${key===current?' <span class="pay partial">Em andamento</span>':''}</div></td><td class="num" data-label="Pedidos">${items.length}</td><td class="num" data-label="Faturamento"><b>${money(s.total)}</b></td><td class="num" data-label="Recebido">${money(s.paid)}</td><td class="num" data-label="Falta">${s.due>0?money(s.due):'<span class="pay paid">Pago</span>'}</td></tr>`;}).join('')}</tbody><tfoot><tr><td>Total de ${year}</td><td class="num" data-label="Pedidos">${keys.reduce((n,k)=>n+months.get(k).length,0)}</td><td class="num" data-label="Faturamento">${money(t.total)}</td><td class="num" data-label="Recebido">${money(t.paid)}</td><td class="num" data-label="Falta">${money(t.due)}</td></tr></tfoot></table></div></section>`;
     }).join('');
   }
+  // Baixa o Excel e só depois tira os finalizados do quadro. Se o arquivo falhar, nada muda.
+  function storeFinished(){
+    const items=historyItems().filter(q=>!isArchived(q));if(!items.length)return;
+    const owing=items.filter(q=>dueOf(q)>0).length;
+    askConfirm('Exportar finalizados?',`Vou baixar um Excel com ${items.length} pedido(s) finalizado(s) e tirar do quadro. Eles continuam salvos no Histórico mensal, no mês em que foram finalizados.${owing?` ${owing} ainda têm saldo e seguem na aba A receber.`:''}`,async()=>{
+      if(!await exportExcel(items,`finalizados-${todayYmd()}`))return;
+      const before=new Map(items.map(q=>[q.id,q.history||[]]));
+      const done=await rewriteHistories(items.map(q=>{
+        const history=(q.history||[]).map(h=>({...h})),last=history.map(h=>h.to).lastIndexOf('finalizado');
+        if(last>=0)history[last].archived=true;else history.push({at:completedAt(q),from:'',to:'finalizado',archived:true,estimated:true});
+        return [q.id,history.slice(-40)];
+      }));
+      if(done)toast(`${items.length} pedido(s) no Histórico mensal.`,false,{label:'Desfazer',run:async()=>{if(await rewriteHistories([...before]))toast('Pedidos de volta no quadro.');}});
+    },'Exportar e tirar do quadro',true);
+  }
+  function rewriteHistories(changes){
+    return withWrite(async()=>{
+      for(const [id,history] of changes){const q=quotes.find(v=>v.id===id);if(q&&q.status==='finalizado')await writeQuote(sanitizeQuote({...q,history}),q.updatedAt);}
+    });
+  }
+  async function returnToBoard(){
+    const q=quotes.find(v=>v.id===detailId);if(!q)return;
+    if(await rewriteHistories([[q.id,(q.history||[]).map(({archived,...h})=>h)]]))toast(`${q.client} voltou para o quadro.`);
+    renderDetail();
+  }
   function openHistory(month=''){historyMonth=month;switchView('history');window.scrollTo({top:0});}
   async function saveCompletionDate(value){
     const q=quotes.find(v=>v.id===detailId);
     if(!q||q.status!=='finalizado'||!validDate(value)||value<'2000-01-01')return;
     if(value>todayYmd()){toast('A data de finalização não pode ser no futuro.',true);renderDetail();return;}
     const history=(q.history||[]).map(h=>({...h})),last=history.map(h=>h.to).lastIndexOf('finalizado'),at=new Date(`${value}T12:00:00`).toISOString();
-    if(last>=0)history[last].at=at;else history.push({at,from:'',to:'finalizado'});
+    if(last>=0){history[last].at=at;delete history[last].estimated;}else history.push({at,from:'',to:'finalizado'});
     if(await withWrite(()=>writeQuote(sanitizeQuote({...q,history:history.slice(-40)}),q.updatedAt)))toast(`Pedido registrado em ${monthName(value.slice(0,7)).toLowerCase()} de ${value.slice(0,4)}.`);
     renderDetail();
   }
@@ -515,7 +544,7 @@
     $('listTabs').innerHTML=Object.entries(LIST_GROUPS).map(([id,[label,test]])=>`<button type="button" role="tab" data-group="${id}" aria-selected="${id===listGroup}">${label} <span>${quotes.filter(q=>test(q)&&(id==='owing'||!isArchived(q))).length}</span></button>`).join('');
     const search=normalize($('searchInput').value);
     const past=['all','done'].includes(listGroup)&&!$('completionMonthFilter').value?quotes.filter(q=>isArchived(q)&&(!search||normalize([q.code,q.client,q.phone,q.email,q.product,q.notes].join(' ')).includes(search))).length:0;
-    const pastLink=past?`<button type="button" class="list-history" data-open-history>${search?`${past} resultado(s) em meses anteriores. Ver no Histórico`:`${past} pedido(s) finalizado(s) em meses anteriores. Ver no Histórico`}</button>`:'';
+    const pastLink=past?`<button type="button" class="list-history" data-open-history>${search?`${past} resultado(s) no Histórico mensal. Ver`:`${past} pedido(s) finalizado(s) no Histórico mensal. Ver`}</button>`:'';
     const items=sortedList(filteredQuotes());
     if(!items.length){
       $('listView').innerHTML=`<div class="empty-list"><b>Nenhum pedido aqui.</b><p>${quotes.length?'Escolha outro grupo ou limpe a busca e os filtros.':'Cadastre seu primeiro pedido para começar.'}</p><button class="button primary" id="emptyNew" type="button">Novo orçamento</button></div>${pastLink}`;
@@ -618,7 +647,7 @@
     $('mobileStagePicker').hidden=view!=='board';
     $('workspaceToolbar').hidden=view==='reports';
     $('workspaceToolbar').classList.toggle('search-only',view==='history');$('historyView').hidden=view!=='history';
-    if(view!=='board')$('monthNotice').hidden=$('boardScroll').hidden=true;
+    if(view!=='board')$('storeFinished').hidden=$('monthNotice').hidden=$('boardScroll').hidden=true;
     $('statusFilter').hidden=view!=='list';
     $('completionMonthFilter').hidden=view!=='list'||$('statusFilter').value!=='finalizado';
     $('exportFilteredXlsx').hidden=view!=='list';
@@ -842,7 +871,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
         <div class="d-bar" role="img" aria-label="${pay.percent}% pago"><i style="width:${pay.percent}%"></i></div>
         ${pay.due>0?`<form class="d-pay-form" id="paymentForm"><label for="paymentValue">Registrar pagamento</label><div><input id="paymentValue" type="text" inputmode="decimal" placeholder="Valor em R$" autocomplete="off"><button type="submit" class="button secondary">Registrar</button><button type="button" class="button primary" id="paymentAll">Recebi tudo</button></div></form>`:''}
       </section>
-      <section class="d-block"><label class="d-stage">Etapa do pedido<select id="detailStage">${STATUSES().map(s=>`<option value="${s.id}" ${s.id===q.status?'selected':''}>${s.label}</option>`).join('')}</select></label>${q.status==='finalizado'?`<label class="d-stage">Finalizado em<input type="date" id="detailDone" max="${todayYmd()}" value="${localYmd(completedAt(q))}"></label>${hasCompletionDate(q)?'':'<p class="history-note">Este pedido não tem data de finalização registrada. Mostrei a data da última alteração. Escolha a data certa se for outra.</p>'}`:''}</section>
+      <section class="d-block"><label class="d-stage">Etapa do pedido<select id="detailStage">${STATUSES().map(s=>`<option value="${s.id}" ${s.id===q.status?'selected':''}>${s.label}</option>`).join('')}</select></label>${q.status==='finalizado'?`<label class="d-stage">Finalizado em<input type="date" id="detailDone" max="${todayYmd()}" value="${localYmd(completedAt(q))}"></label>${hasCompletionDate(q)?'':'<p class="history-note">Este pedido não tem data de finalização registrada. Mostrei a data da última alteração. Escolha a data certa se for outra.</p>'}${storedByHand(q)&&localMonth(completedAt(q))===todayYmd().slice(0,7)?'<button type="button" class="button secondary detail-return" id="detailReturn">Voltar para o quadro</button>':''}`:''}</section>
       <section class="d-block"><h3>Produtos</h3>${products}${discount>0?`<div class="d-item light"><span>Desconto de ${discount}%</span></div>`:''}${shipping>0?`<div class="d-item light"><span>Frete</span><span>${money(shipping)}</span></div>`:''}</section>
       <section class="d-block"><h3>Entrega e contato</h3><dl>${row('Entrega',q.dueDate?html(fullDate(q.dueDate)+(isLate(q)?' (atrasado)':'')):'Sem data combinada',isLate(q)?'late':'')}${row('Próximo contato',q.followUpDate?html(fullDate(q.followUpDate)):'',followupDue(q)?'soon':'')}${row('WhatsApp',html(formatPhone(q.phone)))}${row('E-mail',html(q.email))}${row('Prioridade',q.priority==='alta'?'Alta':q.priority==='baixa'?'Baixa':'')}</dl></section>
       ${q.notes?`<section class="d-block"><h3>Observações</h3><p class="d-notes">${html(q.notes)}</p></section>`:''}
@@ -933,8 +962,10 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
     const due=to==='finalizado'?dueOf(q):0;
     toast(`${q.client}: ${statusById[to].label}${due>0?`. Ainda falta receber ${money(due)}`:''}`,false,undo?null:{label:'Desfazer',run:()=>moveQuote(id,q.status,q.history||[])});
   }
-  function askConfirm(title,message,action,button='Excluir pedido'){
+  function askConfirm(title,message,action,button='Excluir pedido',safe=false){
     $('confirmTitle').textContent=title;$('confirmText').textContent=message;$('acceptConfirm').textContent=button;
+    // Vermelho só para o que apaga ou descarta.
+    $('acceptConfirm').classList.toggle('danger-button',!safe);$('acceptConfirm').classList.toggle('primary',safe);
     pendingConfirm=action;openOverlay('confirmOverlay');
   }
   function quoteMessage(q){
@@ -1107,7 +1138,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
     sheet.getRow(4).height=24;
   }
   async function exportExcel(selected=null,fileTag=''){
-    if(!window.ExcelJS?.Workbook){toast('Não foi possível carregar a biblioteca de Excel. Atualize a página e confira sua internet.',true);return;}
+    if(!window.ExcelJS?.Workbook){toast('Não foi possível carregar a biblioteca de Excel. Atualize a página e confira sua internet.',true);return false;}
     const exportedQuotes=Array.isArray(selected)?selected:quotes;
     const onlyFiltered=Array.isArray(selected);
     try{
@@ -1226,7 +1257,8 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
       const suffix=fileTag||(onlyFiltered?`filtrados-${$('statusFilter').value}${period}-${todayYmd()}`:`backup-financeiro-${todayYmd()}`);
       fileDownload(buffer,`feito-em-forma-${suffix}.xlsx`,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       toast(`Excel ${fileTag?'do mês':onlyFiltered?'filtrado':'financeiro'} gerado com ${exportedQuotes.length} orçamento(s).`);
-    }catch(error){console.error(error);toast(`Erro ao criar o Excel: ${error.message}`,true);}
+      return true;
+    }catch(error){console.error(error);toast(`Erro ao criar o Excel: ${error.message}`,true);return false;}
   }
   function exportFilteredXlsx(){
     if(currentView!=='list')return;
@@ -1526,6 +1558,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
     $('completionMonthFilter').addEventListener('change',render);
     $('clearFilters').addEventListener('click',()=>{$('searchInput').value='';$('priorityFilter').value='all';$('deadlineFilter').value='all';$('statusFilter').value='all';$('completionMonthFilter').value='';$('completionMonthFilter').hidden=true;listGroup='all';render();});
     $('manageColumns').addEventListener('click',openColumnsManager);
+    $('storeFinished').addEventListener('click',storeFinished);
     $('boardScroll').addEventListener('scroll',()=>{if(Math.abs($('boardView').scrollLeft-$('boardScroll').scrollLeft)>1)$('boardView').scrollLeft=$('boardScroll').scrollLeft;});
     $('boardView').addEventListener('scroll',()=>{if(Math.abs($('boardView').scrollLeft-$('boardScroll').scrollLeft)>1)$('boardScroll').scrollLeft=$('boardView').scrollLeft;});
     new ResizeObserver(syncBoardScroll).observe($('boardView'));
@@ -1534,6 +1567,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
       const action=e.target.closest('[data-notice]')?.dataset.notice;if(!action)return;
       const month=$('monthNotice').dataset.month;
       if(action==='open')return openHistory(month);
+      if(action==='export')return exportExcel(historyItems(month),`historico-${month}`);
       localStorage.setItem(noticeKey(),month);renderMonthNotice();
     });
     const historyPick=target=>{
@@ -1576,7 +1610,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
     });
     $('filterToggle').addEventListener('click',()=>{const open=$('workspaceToolbar').classList.toggle('filters-open');$('filterToggle').setAttribute('aria-expanded',String(open));});
     $('detailBody').addEventListener('submit',e=>{if(e.target.id==='paymentForm'){e.preventDefault();registerPayment(formMoney($('paymentValue').value));}});
-    $('detailBody').addEventListener('click',e=>{if(e.target.id==='paymentAll'){const q=quotes.find(v=>v.id===detailId);if(q)registerPayment(dueOf(q));}});
+    $('detailBody').addEventListener('click',e=>{if(e.target.id==='paymentAll'){const q=quotes.find(v=>v.id===detailId);if(q)registerPayment(dueOf(q));}if(e.target.id==='detailReturn')returnToBoard();});
     $('detailBody').addEventListener('change',e=>{if(e.target.id==='detailStage')moveQuote(detailId,e.target.value).finally(renderDetail);if(e.target.id==='detailDone')saveCompletionDate(e.target.value);});
     $('detailEdit').addEventListener('click',()=>{const id=detailId;closeOverlay('detailOverlay');openEdit(id);});
     $('detailWhatsapp').addEventListener('click',whatsappCurrent);

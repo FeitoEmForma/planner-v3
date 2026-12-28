@@ -26,6 +26,7 @@ Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso,
 ## Histórico mensal
 
 - Quando o mês vira, os pedidos finalizados no mês anterior saem sozinhos do quadro e da lista. Nada é apagado nem movido no banco.
+- Para não esperar a virada, use **Exportar finalizados** no Quadro de pedidos. Ele baixa o Excel e deixa esses pedidos só no Histórico. Dá para desfazer na hora ou abrir o pedido e usar **Voltar para o quadro**.
 - Em **Histórico mensal**, no menu, cada mês mostra faturamento, valor recebido, quanto falta e lucro estimado. O botão **Baixar mês em Excel** gera a planilha daquele mês.
 - O mês é o da última entrada na etapa Finalizado. Para corrigir, abra o pedido e altere **Finalizado em**.
 - Pedido finalizado com saldo em aberto continua aparecendo na aba **A receber**.
