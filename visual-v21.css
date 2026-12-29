@@ -85,6 +85,9 @@ button.stat-card:hover{box-shadow:var(--lift);transform:translateY(-2px)}
 .gate-art{width:100%;display:block;overflow:visible}.gate-art path{fill:var(--surface);stroke:var(--primary-ink);stroke-width:1.6;stroke-linejoin:round;animation:layer .5s var(--ease) both;animation-delay:calc(var(--i)*38ms)}
 .gate-art path:last-child{fill:var(--primary);stroke:var(--primary)}
 
+/* Só no celular (celular.css) */
+.stage-chips,.menu-signout,.zoom-control{display:none}
+
 /* Movimento */
 @keyframes layer{from{opacity:0;transform:translateY(-26px)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}

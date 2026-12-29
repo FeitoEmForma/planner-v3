@@ -1,0 +1,58 @@
+/* Feito em Forma, celular. Carregado só em telas de até 850 px (inclui o celular com a página diminuída). */
+
+/* Topo: nome da tela e controle de tamanho. O título grande sai para sobrar espaço. */
+body{min-width:0}
+.topbar{padding:0 10px 0 16px;height:52px;gap:8px}
+.mobile-menu-toggle,.account,.heading-row{display:none!important}
+.breadcrumb{visibility:visible}.breadcrumb strong{display:block;color:var(--ink);font-size:20px;font-weight:700;letter-spacing:-.022em}
+.zoom-control:not([hidden]){display:flex;align-items:center;background:var(--fill);border-radius:980px;padding:2px}
+.zoom-control button{border:0;background:none;color:var(--ink);min-width:40px;height:38px;border-radius:980px;font-size:21px;font-weight:500;line-height:1;padding:0;touch-action:manipulation}
+.zoom-control #zoomValue{font-size:13px;font-weight:600;min-width:46px;font-variant-numeric:tabular-nums}.zoom-control button:active{background:var(--surface)}.zoom-control button:disabled{opacity:.35}
+.main-content{padding:8px 14px calc(92px + env(safe-area-inset-bottom))}
+
+/* Barra de baixo */
+.mobile-shortcuts{padding:6px 6px calc(6px + env(safe-area-inset-bottom));align-items:end}
+.mobile-shortcuts .nav-item{min-height:50px;padding:4px 2px;font-size:11.5px;touch-action:manipulation}.mobile-shortcuts .nav-item.active{color:var(--primary-ink)}
+.tab-plus{display:grid;place-items:center;width:44px;height:30px;border-radius:980px;background:var(--primary);color:#fff;font-size:24px;font-weight:400;line-height:1}
+.mobile-shortcuts .tab-new{color:var(--primary-ink);font-weight:600;gap:3px}
+
+/* "Mais": o menu sobe de baixo, ao alcance do polegar */
+.sidebar,[data-theme=dark] .sidebar{top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;height:auto;max-height:min(84dvh,640px);border-radius:26px;padding:16px;background:var(--surface);transform:translateY(calc(100% + 24px));transition:transform .4s var(--ease),visibility .4s;box-shadow:0 20px 60px #0004}
+.mobile-menu-open .sidebar{transform:none}.mobile-nav-scrim:not([hidden]){background:#00000052;animation:fade .25s ease}
+.sidebar .brand{padding:2px 4px 14px}.mobile-menu-close{background:var(--fill)!important;border-radius:50%;color:var(--muted)!important}
+.sidebar .side-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.sidebar .side-nav .nav-item{flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:84px;padding:12px 6px;font-size:13px;line-height:1.2;border-radius:18px;background:var(--soft-2)}
+.sidebar .side-nav .nav-item.active{background:var(--soft)}.sidebar .side-nav .nav-icon{width:24px;color:var(--primary-ink)}.sidebar .side-nav .ico{width:24px;height:24px}
+.sidebar .side-spacer{display:none}.sidebar>.nav-item{margin-top:10px;min-height:46px;font-size:15px;color:var(--ink)}.menu-signout{display:flex;margin-top:0!important;color:var(--danger)!important}
+.data-menu summary{font-size:15px;color:var(--ink);padding:12px}
+
+/* Resumo e avisos em menos altura */
+.stats,.history-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat-card,[data-theme=dark] .stat-card{padding:12px 14px;border-radius:16px}.stat-value,.stat-value.money{font-size:21px;margin:3px 0 0}.stats:not(.history-stats) .stat-detail{display:none}
+.attention{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}.attention::-webkit-scrollbar{display:none}.attention-chip{flex:none;white-space:nowrap}
+.toolbar{gap:8px;margin-bottom:12px}.search-wrap{flex:1 1 0;min-width:0}.toolbar .filter-toggle{flex:none}
+.toolbar:not(.filters-open) #manageColumns{display:none}.toolbar .filter-actions{order:3}.toolbar #storeFinished{order:4}
+.list-tabs{overflow-x:auto;max-width:100%;margin-bottom:12px}
+.month-notice{padding:12px 14px;gap:10px}.month-notice .button{padding:8px 13px;min-height:40px;font-size:13.5px}
+.calculator-workspace{margin:0 -14px}
+.data-table td,.data-table th button,.history-view .data-table th{padding-left:12px;padding-right:12px}.list-view{overflow-x:auto}
+
+/* Quadro: toque na etapa para ir direto até ela */
+.mobile-stage-picker,.board-tip,.board-scroll{display:none!important}
+.stage-chips:not(:empty){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:12;margin:0 -14px 8px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.stage-chips::-webkit-scrollbar{display:none}
+.stage-chips button{flex:none;border:0;border-radius:980px;background:var(--fill);color:var(--ink);font-size:14px;font-weight:500;min-height:40px;padding:0 14px;display:flex;align-items:center;gap:7px;white-space:nowrap;touch-action:manipulation}
+.stage-chips button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--status)}.stage-chips span{color:var(--muted);font-variant-numeric:tabular-nums}
+.stage-chips button[aria-current=true]{background:var(--ink);color:var(--bg)}.stage-chips button[aria-current=true] span{color:inherit;opacity:.75}
+.board{margin:0 -14px;padding:0 14px;scroll-padding-left:14px;scroll-snap-type:x proximity;gap:10px;overscroll-behavior-x:contain}
+.board-column{flex:0 0 min(84vw,290px);min-width:0;scroll-snap-align:start;min-height:320px}
+.quote-card:hover,button.stat-card:hover{transform:none;box-shadow:0 1px 2px #0000000d}
+.card-advance{min-height:44px;padding:4px 0 0}
+
+/* Página diminuída: aproveita a largura extra */
+@media(min-width:560px){.board-column{flex-basis:210px}.stats:not(.history-stats){grid-template-columns:repeat(4,minmax(0,1fr))}.stat-value,.stat-value.money{font-size:20px}}
+@media(min-width:641px){.data-table td,.data-table th button,.history-view .data-table th{padding-left:8px;padding-right:8px}.data-table td{font-size:13.5px}.data-table td.c-client{min-width:150px}.data-table td.c-status{min-width:112px}.data-table td.c-status{white-space:normal}.data-table .status-pill{white-space:normal}}
+
+/* Mensagem de tamanho durante a pinça */
+.zoom-hud{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:200;background:#1d1d1fd9;color:#fff;border-radius:22px;padding:18px 26px;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
+.toast{bottom:calc(80px + env(safe-area-inset-bottom))}

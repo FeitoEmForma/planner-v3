@@ -24,6 +24,13 @@ Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso,
 - **Celular**: a tela não fica mais reduzida a 75%.
 - **Backup**: restaurar adiciona apenas o que falta. Registros atuais não são alterados.
 
+## No celular
+
+- **Tamanho da página**: use − e + no topo, de 60% a 130%, ou feche os dedos na tela. Tocar no número volta para 100%. A escolha fica salva no aparelho.
+- **Quadro**: toque no nome da etapa para ir direto até ela, ou deslize para o lado.
+- **Barra de baixo**: Quadro, Pedidos, Novo, Calcular e Mais. Em **Mais** ficam as outras telas, o tema, o backup e a saída da conta.
+- **Botão voltar do aparelho**: fecha a janela aberta e depois volta para o quadro.
+
 ## Histórico mensal
 
 - Quando o mês vira, os pedidos finalizados no mês anterior saem sozinhos do quadro e da lista. Nada é apagado nem movido no banco.
@@ -64,6 +71,6 @@ O mês de finalização é calculado pela última entrada na etapa Finalizado no
 - Confira o filtro de Finalizado e um mês específico; exporte o Excel e compare o número de linhas com a lista filtrada.
 - Abra o Estoque, selecione um produto antigo, preencha a quantidade e salve; verifique o vínculo ao reabrir.
 - Confira o Financeiro e os Indicadores sem criar pedidos duplicados.
-- No celular, use **☰** para abrir o menu completo. Os atalhos da barra inferior incluem Pedidos, Assistente, Calcular, Financeiro e Estoque.
+- No celular, use **Mais**, na barra de baixo, para abrir o menu completo.
 
 A exportação Excel é realizada no navegador e depende do carregamento da biblioteca ExcelJS; requer conexão quando a biblioteca não está em cache. Não publique planilhas com dados de clientes no repositório público.
