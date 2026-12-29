@@ -24,12 +24,12 @@
     prod_material:'PLA', prod_categoria:'', prod_custo_filamento:'', prod_quantidade:'1', prod_peso:'120', prod_temp_imp:'6',
     prod_temp_prep:'3', prod_emb:'2.50', prod_extras:'2.00', prod_descricao:'',
     prod_canal:'marketplace', prod_margem_pct:'35', prod_taxa_pct:'19',
-    prod_taxa_fixa:'4.00', prod_preco_manual:'', vendas_qtd:'40',
+    prod_taxa_fixa:'4.00', prod_revenda_pct:'0', prod_preco_manual:'', vendas_qtd:'40',
     cliente_nome:'', cliente_telefone:'', orc_desconto:'0', orc_frete:'0',
     orc_custo_frete:'0', orc_prazo:'', orc_pagamento:'', orc_observacoes:''
   };
   const SETTING_IDS = ['p_filamento','p_perdas','p_energia','p_consumo','p_depreciacao','p_maodeobra'];
-  const PRODUCT_IDS = ['prod_nome','prod_material','prod_categoria','prod_custo_filamento','prod_quantidade','prod_peso','prod_temp_imp','prod_temp_prep','prod_emb','prod_extras','prod_descricao','prod_canal','prod_margem_pct','prod_taxa_pct','prod_taxa_fixa','prod_preco_manual','vendas_qtd'];
+  const PRODUCT_IDS = ['prod_nome','prod_material','prod_categoria','prod_custo_filamento','prod_quantidade','prod_peso','prod_temp_imp','prod_temp_prep','prod_emb','prod_extras','prod_descricao','prod_canal','prod_margem_pct','prod_taxa_pct','prod_taxa_fixa','prod_revenda_pct','prod_preco_manual','vendas_qtd'];
   const QUOTE_IDS = ['cliente_nome','cliente_telefone','orc_validade','orc_desconto','orc_frete','orc_custo_frete','orc_prazo','orc_pagamento','orc_observacoes'];
   const STORAGE_LIMIT_ITEMS = 150;
   const QUOTE_STATUSES = ['Orçamento enviado','Orçamento aprovado','Peça em produção','Peça Embalado','Aguardando pagamento','Finalizado'];
@@ -119,7 +119,12 @@
     const margin=inp.prod_margem_pct===null?0:inp.prod_margem_pct/100;
     const marketplaceRate=channel==='marketplace'?(inp.prod_taxa_pct||0)/100:0;
     const feeFixed=channel==='marketplace'?(inp.prod_taxa_fixa||0):0;
-    const divisor=1-margin-marketplaceRate;
+    // Parte do revendedor: porcentagem do preço final, igual à comissão. Vazio vale 0.
+    const resellerInput=$('prod_revenda_pct').value.trim();
+    const resellerPct=resellerInput===''?0:parseField('prod_revenda_pct',99);
+    const resellerRate=(resellerPct||0)/100;
+    const saleRate=marketplaceRate+resellerRate;
+    const divisor=1-margin-saleRate;
     const filamentInput=$('prod_custo_filamento').value.trim();
     const filamentCustom=filamentInput===''?null:parseField('prod_custo_filamento');
     const manualInput=$('prod_preco_manual').value.trim();
@@ -129,12 +134,13 @@
     else if(!qtyValid || !projectionValid) error='As quantidades devem ser números inteiros válidos.';
     else if(filamentInput!=='' && filamentCustom===null) error='Confira o custo do filamento específico informado.';
     else if(manualInput!=='' && manual===null) error='Confira o preço manual informado.';
-    else if(divisor<=0) error='A soma da margem desejada e da comissão deve ser menor que 100%.';
+    else if(resellerPct===null) error='A porcentagem do revendedor deve ficar entre 0 e 99.';
+    else if(divisor<1e-9||saleRate>.99) error='A soma da margem desejada, da comissão e do revendedor deve ser menor que 100%.';
     if(error){
       lastCalculation=null;
-      ['priceUnit','suggestedUnit','priceTotal','costUnit','profitUnit','c_material','c_energia','c_depreciacao','c_maodeobra','c_embalagem','c_total_direto','c_taxa_mkt_total','c_lucro_unit','kpi_faturamento','kpi_custo','kpi_lucro'].forEach(id=>showNumber(id,0));
+      ['priceUnit','suggestedUnit','priceTotal','costUnit','profitUnit','c_material','c_energia','c_depreciacao','c_maodeobra','c_embalagem','c_total_direto','c_taxa_mkt_total','c_revendedor','resellerUnit','c_lucro_unit','kpi_faturamento','kpi_custo','kpi_lucro'].forEach(id=>showNumber(id,0));
       $('summaryQty').textContent=quantity&&qtyValid?String(quantity):'–';
-      $('marginReal').textContent='–'; $('calcFeedback').className='calc-feedback error'; $('calcFeedback').textContent=error;
+      $('marginReal').textContent='–'; $('resellerHint').textContent=''; $('calcFeedback').className='calc-feedback error'; $('calcFeedback').textContent=error;
       $('addItemBtn').disabled=true; return;
     }
     const costKg=filamentCustom===null?inp.p_filamento:filamentCustom;
@@ -146,19 +152,22 @@
     const production=material+energy+maintenance+labor+extras;
     const suggested=ceilCents((production+feeFixed)/divisor);
     const unitPrice=manual===null?suggested:roundCents(manual);
-    const unitFees=unitPrice*marketplaceRate+feeFixed;
+    const unitFees=unitPrice*saleRate+feeFixed;
+    const resellerUnit=unitPrice*resellerRate;
     const unitProfit=unitPrice-production-unitFees;
     const unitMargin=unitPrice>0?unitProfit/unitPrice*100:0;
     const revenue=unitPrice*inp.vendas_qtd;
     const totalCost=(production+unitFees)*inp.vendas_qtd;
-    lastCalculation={name:$('prod_nome').value.trim(),description:$('prod_descricao').value.trim(),category:$('prod_categoria')?.value||'',materialType:$('prod_material').value,quantity,unitPrice,suggested,production,commissionRate:marketplaceRate,feeFixed,channel,marginTarget:inp.prod_margem_pct,unitFees,unitProfit,unitMargin,
+    lastCalculation={name:$('prod_nome').value.trim(),description:$('prod_descricao').value.trim(),category:$('prod_categoria')?.value||'',materialType:$('prod_material').value,quantity,unitPrice,suggested,production,commissionRate:saleRate,resellerRate,feeFixed,channel,marginTarget:inp.prod_margem_pct,unitFees,unitProfit,unitMargin,
       productFields:valuesOf(PRODUCT_IDS),settings:valuesOf(SETTING_IDS),
       costDetails:{material,energy,maintenance,labor,packaging:inp.prod_emb,accessories:inp.prod_extras,extras,filamentCostKg:costKg,materialLossPct:inp.p_perdas}};
     showNumber('priceUnit',unitPrice); showNumber('suggestedUnit',suggested); showNumber('priceTotal',unitPrice*quantity);
     showNumber('costUnit',production); showNumber('profitUnit',unitProfit); $('marginReal').textContent=percent(unitMargin); $('summaryQty').textContent=String(quantity);
-    showNumber('c_material',material); showNumber('c_energia',energy); showNumber('c_depreciacao',maintenance); showNumber('c_maodeobra',labor); showNumber('c_embalagem',extras);showNumber('c_total_direto',production);showNumber('c_taxa_mkt_total',unitFees);showNumber('c_lucro_unit',unitProfit);
+    showNumber('c_material',material); showNumber('c_energia',energy); showNumber('c_depreciacao',maintenance); showNumber('c_maodeobra',labor); showNumber('c_embalagem',extras);showNumber('c_total_direto',production);showNumber('c_taxa_mkt_total',unitFees-resellerUnit);showNumber('c_revendedor',resellerUnit);showNumber('resellerUnit',resellerUnit);showNumber('c_lucro_unit',unitProfit);
     showNumber('kpi_faturamento',revenue); showNumber('kpi_custo',totalCost); showNumber('kpi_lucro',revenue-totalCost);
-    renderScenarios(production,feeFixed,marketplaceRate,manual!==null);printTimeHint(inp.prod_temp_imp);
+    $('resellerMetric').classList.toggle('hidden',!resellerRate);$('resellerRow').classList.toggle('hidden',!resellerRate);
+    $('resellerHint').textContent=resellerRate?`O revendedor recebe ${money(resellerUnit)} por peça. O valor já está incluído no preço de venda.`:'Porcentagem do preço de venda que fica com o revendedor.';
+    renderScenarios(production,feeFixed,saleRate,manual!==null);printTimeHint(inp.prod_temp_imp);
     const feedback=$('calcFeedback');feedback.className='calc-feedback';
     if(unitPrice<=0) {feedback.classList.add('error');feedback.textContent='O preço é zero. Informe custos ou um preço manual antes de criar um orçamento.'}
     else if(unitProfit<0) {feedback.classList.add('error');feedback.textContent='Atenção: este preço gera prejuízo por unidade.'}
@@ -193,7 +202,7 @@
     const breakdown={};if(item.costDetails&&typeof item.costDetails==='object'&&!Array.isArray(item.costDetails)){
       for(const id of ['material','energy','maintenance','labor','packaging','accessories','extras','filamentCostKg','materialLossPct']){const v=item.costDetails[id];if(v!==null&&v!==undefined&&nonnegative(v,1e9))breakdown[id]=Number(v)}
     }
-    return {id:string(item.id,70)||`item-${Math.random()}`,name:string(item.name,120),description:string(item.description,180),materialType:string(item.materialType,30),quantity:qty,unitPrice:roundCents(price),suggested:item.suggested!==null&&item.suggested!==undefined&&nonnegative(item.suggested,1e8)?Number(item.suggested):null,production:cost,commissionRate:rate,feeFixed:fixed,channel:item.channel==='marketplace'?'marketplace':'direta',marginTarget:nonnegative(item.marginTarget,99)?Number(item.marginTarget):0,
+    return {id:string(item.id,70)||`item-${Math.random()}`,name:string(item.name,120),description:string(item.description,180),materialType:string(item.materialType,30),quantity:qty,unitPrice:roundCents(price),suggested:item.suggested!==null&&item.suggested!==undefined&&nonnegative(item.suggested,1e8)?Number(item.suggested):null,production:cost,commissionRate:rate,resellerRate:nonnegative(item.resellerRate??0,rate)?Number(item.resellerRate??0):0,feeFixed:fixed,channel:item.channel==='marketplace'?'marketplace':'direta',marginTarget:nonnegative(item.marginTarget,99)?Number(item.marginTarget):0,
       productFields:cleanFields(item.productFields,PRODUCT_IDS),settings:cleanFields(item.settings,SETTING_IDS),costDetails:breakdown};
   }
   function quoteData(){
@@ -206,10 +215,11 @@
     const revenue=roundCents(discountedSubtotal+(shippingCharge||0));
     const productionCost=items.reduce((s,i)=>s+i.production*i.quantity,0);
     const fees=items.reduce((s,i)=>s+(i.unitPrice*(1-(discount||0)/100)*i.commissionRate+i.feeFixed)*i.quantity,0);
+    const reseller=items.reduce((s,i)=>s+i.unitPrice*(1-(discount||0)/100)*(i.resellerRate||0)*i.quantity,0);
     const cost=productionCost+fees+(shippingCost||0);
     const profit=revenue-cost;
     const margin=revenue>0?profit/revenue*100:0;
-    return {subtotal,discount:discount||0,discountValue,shippingCharge:shippingCharge||0,shippingCost:shippingCost||0,revenue,cost,profit,margin,error};
+    return {subtotal,discount:discount||0,discountValue,shippingCharge:shippingCharge||0,shippingCost:shippingCost||0,revenue,cost,reseller,profit,margin,error};
   }
   function renderQuote(){
     const content=$('quoteItems');content.replaceChildren();
@@ -246,6 +256,7 @@
     }
     lastQuote=quoteData();
     showNumber('quoteRevenue',lastQuote.revenue);showNumber('quoteCosts',lastQuote.cost);showNumber('quoteProfit',lastQuote.profit);$('quoteMargin').textContent=percent(lastQuote.margin);
+    showNumber('quoteReseller',lastQuote.reseller);$('quoteResellerBox').classList.toggle('hidden',!lastQuote.reseller);
     $('quoteProfit').style.color=lastQuote.profit<0?'#be354a':'#00875b';
     const warning=$('quoteWarning');
     if(lastQuote.error)warning.textContent=lastQuote.error;
@@ -524,7 +535,7 @@
       'Gasto manutenção total (R$)','Gasto mão de obra total (R$)',
       'Gasto embalagem total (R$)','Gasto acessórios total (R$)',
       'Custo filamento personalizado (R$/kg)','Preço manual informado (R$)',
-      'Quantidade projeção','Preço filamento padrão (R$/kg)','Quantidade original informada','Dados detalhados disponíveis'];
+      'Quantidade projeção','Preço filamento padrão (R$/kg)','Quantidade original informada','Dados detalhados disponíveis','Revendedor (%)','Parte do revendedor (R$)'];
     const qr=[quoteHeaders],ir=[itemHeaders];
     const knownNumber=(object,key)=>object&&Object.prototype.hasOwnProperty.call(object,key)&&object[key]!==''&&object[key]!==null&&object[key]!==undefined&&Number.isFinite(Number(object[key]))?Number(object[key]):'';
     const knownCost=(obj,key)=>obj&&Object.prototype.hasOwnProperty.call(obj,key)&&obj[key]!==null&&obj[key]!==undefined&&obj[key]!==''&&Number.isFinite(Number(obj[key]))?Number(obj[key]):'';
@@ -544,14 +555,15 @@
         ir.push([q.id,quoteStatus(q.status),formatExportDate(q.savedAt),f.cliente_nome||'',i.name,i.description,i.materialType,
           i.quantity,i.channel==='marketplace'?'Marketplace':'Venda direta',i.unitPrice,knownCost(i,'suggested'),
           roundCents(i.unitPrice*i.quantity),roundCents(itemRevenue),i.production,roundCents(i.production*i.quantity),
-          roundCents(i.commissionRate*100),i.feeFixed,roundCents(itemFees),roundCents(itemProfit),i.marginTarget,
+          roundCents((i.commissionRate-(i.resellerRate||0))*100),i.feeFixed,roundCents(itemFees),roundCents(itemProfit),i.marginTarget,
           knownNumber(pf,'prod_peso'),knownNumber(pf,'prod_temp_imp'),knownNumber(pf,'prod_temp_prep'),
           knownCost(c,'filamentCostKg'),knownCost(c,'materialLossPct'),knownNumber(settings,'p_energia'),knownNumber(settings,'p_consumo'),
           knownNumber(settings,'p_depreciacao'),knownNumber(settings,'p_maodeobra'),knownCost(c,'packaging'),knownCost(c,'accessories'),
           knownCost(c,'material'),knownCost(c,'energy'),knownCost(c,'maintenance'),knownCost(c,'labor'),knownCost(c,'packaging'),knownCost(c,'accessories'),
           sumCost('material'),sumCost('energy'),sumCost('maintenance'),sumCost('labor'),sumCost('packaging'),sumCost('accessories'),
           knownNumber(pf,'prod_custo_filamento'),knownNumber(pf,'prod_preco_manual'),knownNumber(pf,'vendas_qtd'),knownNumber(settings,'p_filamento'),knownNumber(pf,'prod_quantidade'),
-          Object.keys(c).length&&Object.keys(pf).length?'Sim':'Não — orçamento antigo sem detalhamento original']);
+          Object.keys(c).length&&Object.keys(pf).length?'Sim':'Não — orçamento antigo sem detalhamento original',
+          roundCents((i.resellerRate||0)*100),roundCents(itemRevenue*(i.resellerRate||0))]);
       }
     }
     // Cada orçamento é repartido em blocos menores que o limite de 32.767 caracteres por célula.

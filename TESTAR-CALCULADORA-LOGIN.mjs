@@ -59,4 +59,14 @@ get('addItemBtn').dispatch('click');
 assert.equal(get('itemCount').textContent,'1','Produto não entrou no orçamento');
 assert.equal(get('quoteRevenue').textContent,'R$ 232,95','Total da proposta não acompanha a calculadora');
 assert.match(get('proposalPreview').innerHTML,/Feito em Forma/,'Proposta com login perdeu sua identidade');
+// Porcentagem do revendedor: entra no preço, preserva a margem e não aparece para o cliente.
+get('prod_peso').value='120';get('prod_revenda_pct').value='20';get('prod_revenda_pct').dispatch('input');
+assert.equal(get('priceUnit').textContent.replace(/\s/g,' '),'R$ 356,75','Revendedor não entrou no preço');
+assert.equal(get('resellerUnit').textContent.replace(/\s/g,' '),'R$ 71,35','Parte do revendedor incorreta');
+assert.equal(get('marginReal').textContent,'35,0%','Margem mudou com o revendedor');
+assert.doesNotMatch(get('proposalPreview').innerHTML,/revendedor/i,'Proposta revela o revendedor');
+get('prod_revenda_pct').value='50';get('prod_revenda_pct').dispatch('input');
+assert.equal(get('addItemBtn').disabled,true,'Aceitou soma acima de 100%');
+get('prod_revenda_pct').value='';get('prod_revenda_pct').dispatch('input');
+assert.equal(get('priceUnit').textContent.replace(/\s/g,' '),'R$ 201,65','Campo vazio deveria valer 0');
 console.log('OK: calculadora com login inicializa, recalcula e adiciona produto ao orçamento.');

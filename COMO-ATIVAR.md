@@ -24,6 +24,10 @@ Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso,
 - **Celular**: a tela não fica mais reduzida a 75%.
 - **Backup**: restaurar adiciona apenas o que falta. Registros atuais não são alterados.
 
+## Porcentagem do revendedor
+
+Em **Envio de orçamento**, na parte **Estratégia de venda**, preencha **Porcentagem do revendedor**. Ela é calculada sobre o preço de venda e entra no preço, para a sua margem continuar a mesma. Com 0, nada muda. O cliente não vê essa informação na proposta. O valor aparece para você no preço da peça, na viabilidade da proposta e em **Custo e lucro**, dentro do pedido.
+
 ## No celular
 
 - **Tamanho da página**: use − e + no topo, de 60% a 130%, ou feche os dedos na tela. Tocar no número volta para 100%. A escolha fica salva no aparelho.

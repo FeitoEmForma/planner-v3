@@ -22,3 +22,4 @@ body,button,input,select,textarea{font-family:-apple-system,"SF Pro Text","Inter
 @media(max-width:850px){.page-head{align-items:flex-start}.embedded-nav{max-width:calc(100% - 32px)}}
 @media(max-width:560px){.surface{padding:18px}.price-big{font-size:40px}.embedded-nav [data-tab]{padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hidden{display:none!important}#resellerHint{color:var(--muted)}

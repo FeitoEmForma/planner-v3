@@ -860,6 +860,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
     const pay=paymentInfo(q),items=q.calculatorData?.items||[],terms=q.calculatorData?.fields||{};
     $('detailTitle').textContent=q.client;
     $('detailCode').textContent=`${q.code}, criado em ${new Date(q.createdAt).toLocaleDateString('pt-BR')}`;
+    const resellerPart=items.length&&Math.abs(Number(q.calculatorData.totals?.revenue)-pay.total)<.05*Math.max(1,q.quantity)?items.reduce((n,i)=>n+Number(i.unitPrice)*(1-(Number(terms.orc_desconto)||0)/100)*(Number(i.resellerRate)||0)*Number(i.quantity),0):0;
     const row=(label,value,cls='')=>value?`<div class="d-row"><dt>${label}</dt><dd class="${cls}">${value}</dd></div>`:'';
     const products=items.length?items.map(i=>`<div class="d-item"><div><b>${html(i.name)}</b><small>${html([`${i.quantity} un. a ${money(i.unitPrice)}`,i.materialType,i.description].filter(Boolean).join(', '))}</small></div><strong>${money(i.quantity*i.unitPrice)}</strong></div>`).join(''):`<div class="d-item"><div><b>${html(q.product)}</b><small>${q.quantity} un.${q.unitPrice?` a ${money(q.unitPrice)}`:''}</small></div><strong>${pay.total?money(pay.total):'A orçar'}</strong></div>`;
     const discount=Number(terms.orc_desconto)||0,shipping=Number(terms.orc_frete)||0;
@@ -875,7 +876,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
       <section class="d-block"><h3>Produtos</h3>${products}${discount>0?`<div class="d-item light"><span>Desconto de ${discount}%</span></div>`:''}${shipping>0?`<div class="d-item light"><span>Frete</span><span>${money(shipping)}</span></div>`:''}</section>
       <section class="d-block"><h3>Entrega e contato</h3><dl>${row('Entrega',q.dueDate?html(fullDate(q.dueDate)+(isLate(q)?' (atrasado)':'')):'Sem data combinada',isLate(q)?'late':'')}${row('Próximo contato',q.followUpDate?html(fullDate(q.followUpDate)):'',followupDue(q)?'soon':'')}${row('WhatsApp',html(formatPhone(q.phone)))}${row('E-mail',html(q.email))}${row('Prioridade',q.priority==='alta'?'Alta':q.priority==='baixa'?'Baixa':'')}</dl></section>
       ${q.notes?`<section class="d-block"><h3>Observações</h3><p class="d-notes">${html(q.notes)}</p></section>`:''}
-      <details class="d-block"><summary>Custo e lucro</summary><dl>${row('Custo de fabricação',money(costOf(q)))}${row('Lucro estimado',money(netOf(q)),netOf(q)<0?'late':'')}${row('Margem',marginText(q))}</dl></details>
+      <details class="d-block"><summary>Custo e lucro</summary><dl>${row(resellerPart?'Custo total':'Custo de fabricação',money(costOf(q)))}${row('Parte do revendedor (no custo)',resellerPart?money(resellerPart):'')}${row('Lucro estimado',money(netOf(q)),netOf(q)<0?'late':'')}${row('Margem',marginText(q))}</dl></details>
       ${q.history.length?`<details class="d-block"><summary>Histórico de etapas</summary>${q.history.slice().reverse().slice(0,12).map(h=>`<div class="history-item"><strong>${html(statusById[h.to]?.label||h.to)}</strong> em ${html(new Date(h.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</div>`).join('')}</details>`:''}`;
     return true;
   }
@@ -1179,24 +1180,24 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
         [21,22].forEach(col=>row.getCell(col).numFmt='dd/mm/yyyy hh:mm');
       });
       excelTitle(detail,'FEITO EM FORMA  |  CUSTOS POR ITEM','Detalhamento das propostas geradas na calculadora. Valores de custos internos, não encaminhar ao cliente.','A1:H2');
-      const itemCols=['Código','Cliente','Produto','Material','Quantidade','Valor unitário','Material unitário','Energia unitária','Manutenção unitária','Mão de obra unitária','Embalagem unitária','Extras unitários','Produção unitária','Comissão %','Taxa fixa unitária','Canal','Descrição'];
+      const itemCols=['Código','Cliente','Produto','Material','Quantidade','Valor unitário','Material unitário','Energia unitária','Manutenção unitária','Mão de obra unitária','Embalagem unitária','Extras unitários','Produção unitária','Comissão %','Taxa fixa unitária','Canal','Descrição','Revendedor %'];
       detail.getRow(5).values=itemCols;excelDecorateHeader(detail,5);
-      detail.columns.forEach((col,i)=>col.width=[22,26,35,13,12,19,20,20,20,20,20,20,21,14,18,18,40][i]);
+      detail.columns.forEach((col,i)=>col.width=[22,26,35,13,12,19,20,20,20,20,20,20,21,14,18,18,40,16][i]);
       let dr=6;
       for(const q of exportedQuotes){
         for(const i of q.calculatorData?.items||[]){
           const c=i.costDetails||{};
-          const values=[q.code,q.client,i.name,i.materialType,i.quantity,i.unitPrice,c.material||0,c.energy||0,c.maintenance||0,c.labor||0,c.packaging||0,c.accessories||0,i.production,i.commissionRate||0,i.feeFixed||0,i.channel,i.description||''];
+          const values=[q.code,q.client,i.name,i.materialType,i.quantity,i.unitPrice,c.material||0,c.energy||0,c.maintenance||0,c.labor||0,c.packaging||0,c.accessories||0,i.production,(i.commissionRate||0)-(i.resellerRate||0),i.feeFixed||0,i.channel,i.description||'',i.resellerRate||0];
           const row=detail.getRow(dr++);row.values=values;row.height=22;
-          for(let k=1;k<=17;k++){
+          for(let k=1;k<=18;k++){
             const cell=row.getCell(k);cell.font={name:'Aptos',size:10,color:{argb:excelInk}};
             cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:dr%2===0?'FFFFFFFF':excelCream}};
           }
           [6,7,8,9,10,11,12,13,15].forEach(k=>row.getCell(k).numFmt=excelMoney);
-          row.getCell(14).numFmt='0.0%';
+          row.getCell(14).numFmt='0.0%';row.getCell(18).numFmt='0.0%';
         }
       }
-      detail.autoFilter={from:'A5',to:'Q5'};
+      detail.autoFilter={from:'A5',to:'R5'};
       const last=Math.max(6,exportedQuotes.length+5),ref=col=>`Orcamentos!${col}6:${col}${last}`;
       const all=exportedQuotes;
       const gross=all.reduce((n,q)=>n+totalOf(q),0);

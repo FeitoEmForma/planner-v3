@@ -8,7 +8,7 @@
   const FIELDS=[
     'prod_nome','prod_material','prod_categoria','prod_custo_filamento','prod_quantidade','prod_peso',
     'prod_temp_imp','prod_temp_prep','prod_emb','prod_extras','prod_descricao',
-    'prod_canal','prod_margem_pct','prod_taxa_pct','prod_taxa_fixa',
+    'prod_canal','prod_margem_pct','prod_taxa_pct','prod_taxa_fixa','prod_revenda_pct',
     'prod_preco_manual','vendas_qtd'
   ];
   const $ = id => document.getElementById(id);
@@ -153,6 +153,8 @@
   }
   function applyFields(fields){
     if(!fields||typeof fields!=='object')return;
+    // Produto salvo antes deste campo existir: não herda o revendedor da peça anterior.
+    fields={prod_revenda_pct:'0',...fields};
     for(const id of FIELDS){
       const input=$(id);
       if(input && Object.hasOwn(fields,id) && typeof fields[id]!=='object'){
