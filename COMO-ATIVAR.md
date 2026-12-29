@@ -24,6 +24,29 @@ Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso,
 - **Celular**: a tela não fica mais reduzida a 75%.
 - **Backup**: restaurar adiciona apenas o que falta. Registros atuais não são alterados.
 
+## Agente Claude
+
+O agente responde perguntas sobre os seus dados, monta pedidos a partir de texto ou foto, registra pagamentos, muda etapas, lança despesas, movimenta o estoque e escreve mensagens para clientes. Ele fica em **Assistente de pedidos**. Nada é gravado sem um toque em **Confirmar** ou **Salvar pedido no quadro**, e ele não exclui nada.
+
+Enquanto não for ativado, a tela continua com o assistente antigo.
+
+### Ativar (uma vez)
+
+1. **Chave da API.** Em https://platform.claude.com, crie uma conta, coloque crédito em Billing e crie uma chave em API Keys. Esta conta é separada da assinatura do Claude. Deixe a recarga automática desligada para nunca gastar mais do que o crédito colocado.
+2. **Segredos.** No painel do Supabase, no projeto do Planner, abra **Edge Functions > Secrets** e salve:
+   - `ANTHROPIC_API_KEY`: a chave criada no passo 1
+   - `EMAILS_LIBERADOS`: os e-mails que entram no Planner e podem usar o agente, separados por vírgula
+3. **Função.** Em **Edge Functions**, toque em **Deploy a new function > Via Editor**. Apague o exemplo, cole todo o conteúdo de `supabase/functions/agente/index.ts`, dê o nome **agente** (exatamente assim) e toque em **Deploy function**.
+4. Recarregue o Planner e abra **Assistente de pedidos**. Se faltar algo, a tela diz o que é.
+
+**Nunca** coloque a chave da API no `config.js`, no GitHub ou em uma conversa. Ela fica só nos segredos do Supabase.
+
+### Custo e privacidade
+
+- Cada pergunta gasta crédito da API. O modelo é o Claude Opus 5.6 e pode ser trocado na linha `MODEL` da função.
+- O que você escreve, as fotos e os dados que o agente consulta (nomes, telefones, valores) são enviados à Anthropic, que guarda esses dados por 30 dias neste modelo.
+- A conversa some quando você recarrega a página ou toca em **Nova conversa**.
+
 ## Porcentagem do revendedor
 
 Em **Envio de orçamento**, na parte **Estratégia de venda**, preencha **Porcentagem do revendedor**. Ela é calculada sobre o preço de venda e entra no preço, para a sua margem continuar a mesma. Com 0, nada muda. O cliente não vê essa informação na proposta. O valor aparece para você no preço da peça, na viabilidade da proposta e em **Custo e lucro**, dentro do pedido.

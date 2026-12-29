@@ -19,7 +19,7 @@
     bubble.textContent=String(text).slice(0,15000);
     $('assistantMessages').append(bubble);
     const bubbles=$('assistantMessages').querySelectorAll('.assistant-bubble');
-    if(bubbles.length>7)bubbles[1].remove();
+    if(bubbles.length>7&&!window.FeitoAgente?.active())bubbles[1].remove();
     $('assistantMessages').scrollTop=$('assistantMessages').scrollHeight;
   }
   function status(text){$('assistantGuidance').textContent=text;}
@@ -137,6 +137,7 @@
     const btn=$('assistantSave');if(btn)btn.disabled=state.saving||t.missing||!state.items.length;
   }
   async function analyze(){
+    if(window.FeitoAgente?.active())return;
     if(state.saving)return;
     const text=$('assistantText').value.trim();
     if(!text){message('Cole primeiro a mensagem completa do cliente.');return;}
@@ -175,6 +176,7 @@
     try{
       const result=await bridge.assistantSave({client,phone:$('assistantPhone')?.value||'',status:$('assistantStage')?.value||'a_fazer',notes:$('assistantNotes')?.value||'',items:prepared});
       state.lastCode=result.code;
+      window.dispatchEvent(new CustomEvent('feito:assistant-saved',{detail:{code:result.code,client,total:result.total}}));
       message(`✓ Pedido ${result.code} salvo no Quadro. Bruto: ${money(result.total)} | Custo: ${money(result.cost)} | Lucro estimado: ${money(result.profit)}.`);
       $('assistantSaveStatus').textContent=`Pedido ${result.code} salvo na nuvem!`;
       $('assistantSave').outerHTML='<button type="button" class="button secondary assistant-save" id="assistantOpenSaved">Ver pedido salvo</button>';
@@ -182,6 +184,31 @@
     }catch(error){message('Falha ao salvar: '+(error.message||'verifique a conexão')+'. O pedido não foi confirmado.');$('assistantSaveStatus').textContent='Não foi possível confirmar o salvamento.';}
     finally{state.saving=false;if($('assistantSave')){$('assistantSave').textContent='Salvar pedido no quadro';refreshTotals();}}
   }
+  // Usado pelo agente: monta a mesma prévia a partir dos dados que ele entendeu.
+  window.FeitoAssistente={
+    async catalog(){
+      await loadProducts(true);
+      return state.products.map(p=>({id:p.id,name:p.name,material:p.material||'',price:productPrice(p),stock:p.stock??null,cost:p.origin==='historico'?number(p.historicalProduction):productCost(p).cost,origin:p.origin}));
+    },
+    async prepare(draft){
+      if(state.saving)throw new Error('Um pedido está sendo salvo agora. Tente de novo em instantes.');
+      await loadProducts(true);
+      const valid=(bridge.assistantStages?.()||[]).some(s=>s.id===draft.stage);
+      state.parsed={estimated:number(draft.estimated)};state.mismatchChecked=false;
+      state.client=draft.client;state.phone=draft.phone;state.notes=draft.notes;state.stage=valid?draft.stage:'a_fazer';
+      state.items=draft.items.map(i=>({originalName:i.name,quantity:i.quantity,price:i.price??'',cost:'',costSource:'',productId:'',measures:i.measures,errors:[],auto:false}));
+      state.items.forEach((item,n)=>{
+        const match=suggestMatch(item);if(match)selectItem(item,match,true);
+        if(draft.items[n].cost!=null){item.cost=String(draft.items[n].cost);item.costSource='Custo informado por você na conversa';}
+      });
+      showPreview();status('Confira os dados e toque em Salvar pedido no quadro.');
+      const t=totals();
+      return {total:t.gross,missing:t.missing,items:state.items.map(i=>{
+        const linked=state.products.find(p=>p.id===i.productId);
+        return {name:i.originalName,linked:linked?.name||'',similar:linked?[]:candidates(i).slice(0,3).map(p=>p.name),quantity:i.quantity,price:number(i.price),cost:number(i.cost)};
+      })};
+    }
+  };
   const exampleBtn=$('assistantExample');
   exampleBtn?.addEventListener('click',()=>{$('assistantText').value=example;$('assistantText').focus();});
   $('assistantMessageForm')?.addEventListener('submit',event=>{event.preventDefault();analyze();});

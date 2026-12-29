@@ -1707,6 +1707,22 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
     isCommitted: status => COMMITTED.has(status),
     stageLabel: status => statusById[status]?.label||status,
     assistantStages: () => STATUSES().map(({id,label})=>({id,label})),
+    today: todayYmd,
+    closedMonth: q => q.status==='finalizado'?localMonth(completedAt(q)):'',
+    orderInfo: q => ({total:totalOf(q),paid:paidOf(q),due:dueOf(q),cost:costOf(q),net:netOf(q),late:!!isLate(q),followup:!!followupDue(q),payment:paymentInfo(q).label}),
+    // Alteração pedida ao agente e confirmada pela pessoa. Mesma proteção das telas: se o pedido
+    // mudou em outro aparelho desde que o cartão apareceu, nada é gravado.
+    agentUpdate: async (id,expectedAt,patch) => {
+      const q=quotes.find(v=>v.id===id);
+      if(!q||q.updatedAt!==expectedAt)throw new Error('O pedido mudou depois que este cartão apareceu. Nada foi gravado.');
+      const allowed=['status','paidAmount','paymentStatus','dueDate','followUpDate','priority','phone','notes'];
+      const changes=Object.fromEntries(Object.entries(patch).filter(([k])=>allowed.includes(k)));
+      const moved=changes.status&&changes.status!==q.status;
+      if(moved&&!statusById[changes.status])throw new Error('Esta etapa não existe mais.');
+      const history=moved?[...(q.history||[]),{at:nowIso(),from:q.status,to:changes.status}].slice(-40):q.history;
+      const ok=await withWrite(()=>writeQuote(sanitizeQuote({...q,...changes,history}),q.updatedAt));
+      if(!ok)throw new Error('O banco não confirmou a alteração. Nada foi gravado.');
+    },
     assistantOpenSaved: code => {const q=quotes.find(x=>x.code===code);switchView('board');if(q)openDetail(q.id);},
     assistantSave: async draft => {
       if(!activeUser||!db)throw new Error('Faça login no Planner para salvar o pedido.');

@@ -79,16 +79,16 @@
         <div class="attention" id="attention" aria-label="Pedidos que precisam de atenção"></div>
         <section class="assistant-workspace" id="assistantWorkspace" hidden aria-label="Assistente de pedidos por mensagem">
           <div class="assistant-shell">
-            <div class="assistant-chat">
+            <div class="assistant-chat"><div class="agent-head" id="agentHead" hidden><strong>Agente Claude</strong><button type="button" class="button quiet" id="agentNew">Nova conversa</button></div>
               <div class="assistant-messages" id="assistantMessages" aria-live="polite"><div class="assistant-bubble assistant-bot">Olá! Cole a mensagem do cliente que começa com <strong>“Gostaria de solicitar um orçamento”</strong>. Vou identificar os produtos e preparar o pedido para sua aprovação.</div></div>
-              <form id="assistantMessageForm" class="assistant-compose"><label for="assistantText" class="assistant-compose-label">Mensagem recebida do cliente</label><textarea id="assistantText" rows="7" maxlength="15000" placeholder="Cliente: ...
+              <form id="assistantMessageForm" class="assistant-compose"><div class="agent-chips" id="agentChips" hidden></div><div class="agent-photo" id="agentPhoto" hidden></div><label for="assistantText" class="assistant-compose-label">Mensagem recebida do cliente</label><textarea id="assistantText" rows="7" maxlength="15000" placeholder="Cliente: ...
 Telefone: ...
 
 Produtos selecionados:
 1. Produto...
 Quantidade: 1
 Valor unitário: R$ ...
-Subtotal: R$ ..."></textarea><div class="assistant-compose-actions"><button class="button secondary" type="button" id="assistantExample">Ver exemplo</button><button class="button primary" type="submit" id="assistantAnalyze">Montar pedido</button></div></form>
+Subtotal: R$ ..."></textarea><div class="assistant-compose-actions"><input type="file" id="agentFile" accept="image/*" hidden><button class="button secondary" type="button" id="agentAttach" hidden>Enviar foto</button><button class="button secondary" type="button" id="assistantExample">Ver exemplo</button><button class="button primary" type="submit" id="assistantAnalyze">Montar pedido</button></div></form><p class="agent-note" id="agentNote" hidden></p>
             </div>
             <div class="assistant-result"><div class="assistant-result-header"><h2>Prévia do pedido</h2><p id="assistantGuidance">Os dados extraídos aparecerão aqui. Nenhum pedido é criado sem a sua confirmação.</p></div><div id="assistantPreview" class="assistant-preview-empty">Cole a mensagem do cliente e clique em <b>Montar pedido</b>.</div></div>
           </div>
@@ -189,6 +189,7 @@ Subtotal: R$ ..."></textarea><div class="assistant-compose-actions"><button clas
   <script src="studio-enhancements.js" defer></script>
   <script src="pedido-assistente-parser.js" defer></script>
   <script src="pedido-assistente.js" defer></script>
+  <script src="agente.js" defer></script>
   <script src="celular.js" defer></script>
 </body>
 </html>
