@@ -9,10 +9,10 @@ html,body{background:var(--bg);color:var(--ink);font-size:14px}
 .surface,.proposal,.wa-preview{border:1px solid var(--line);border-radius:14px;box-shadow:none}
 .surface{padding:20px}.surface-header{background:none!important;color:var(--ink)!important;margin:0 0 16px;padding:0;min-height:0;border-radius:0}
 .surface-header>div:first-child{display:flex;align-items:center;gap:10px}.surface-header h2,.surface h2{color:var(--ink)!important;font-size:16px;font-weight:600;margin:0}
-.section-counter.numbered{margin:0}.section-counter.numbered b{background:var(--soft);color:#1f6b4c;box-shadow:none;width:26px;height:26px;font-size:13px;font-weight:600}
+.section-counter.numbered{margin:0}.section-counter.numbered b{background:var(--soft);color:var(--orange);box-shadow:none;width:26px;height:26px;font-size:13px;font-weight:600}
 .field{font-size:13px;font-weight:500;color:var(--muted);gap:6px}.field span small,.field>small{font-size:12.5px;color:var(--muted-2);font-weight:400}
 .field input,.field select,.field textarea,.field .input-unit,.field input[type=number],.field .input-unit:has(input[type=number]){background:var(--surface);border-color:var(--field);color:var(--ink);font-size:15px;font-weight:500;border-radius:10px;min-height:44px}
-.field input:focus,.field select:focus,.field textarea:focus,.field .input-unit:focus-within{border-color:#1f6b4c;box-shadow:0 0 0 3px #1f6b4c1f}
+.field input:focus,.field select:focus,.field textarea:focus,.field .input-unit:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 12%,transparent)}
 .field .input-unit input{box-shadow:none!important}
 .helper-note,.info-paragraph,.privacy-note,.planner-save-status{font-size:13px;color:var(--muted)}.helper-note{background:var(--soft-2);border:0}
 .subfields{background:#f7f8f6;border:0}.projection>div,.projection>div:last-child{background:var(--soft-2);border:0}.projection span{font-size:13px;font-weight:400;color:var(--muted)}.projection strong{font-size:16px;color:var(--ink)}
@@ -33,7 +33,7 @@ html,body{background:var(--bg);color:var(--ink);font-size:14px}
 .catalog-edit-banner{font-size:14px}.catalog-toolbar{padding:0 0 12px}.catalog-status{margin:0 0 14px;background:none;padding:0;font-size:13px;font-weight:400;color:var(--muted)}.catalog-status.catalog-error{padding:12px 14px}
 .catalog-list{padding:0;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.catalog-card{box-shadow:none;border-color:var(--line);padding:16px}.catalog-card h3{font-size:15px;font-weight:600;color:var(--ink);margin:0}.catalog-card p{font-size:13px;color:var(--muted)}.catalog-card p:empty{display:none}
 .catalog-tag{font-size:12px;font-weight:500;letter-spacing:0;background:var(--soft-2);color:var(--muted)}.catalog-attrs{background:none;padding:0}.catalog-attrs>div{padding:0;gap:1px}.catalog-attrs small{font-size:12.5px;font-weight:400;color:var(--muted)}.catalog-attrs strong{font-size:14px;font-weight:600;color:var(--ink)}
-.catalog-btn{font-size:13px;font-weight:600;min-height:40px}.catalog-btn.primary{background:#1f6b4c;border-color:#1f6b4c}.catalog-btn.subtle{background:none;border-color:var(--line);color:var(--ink)}.catalog-btn.delete{border:0;font-weight:500;background:none}
+.catalog-btn{font-size:13px;font-weight:600;min-height:40px}.catalog-btn.primary{background:#1f6b4c;border-color:var(--orange)}.catalog-btn.subtle{background:none;border-color:var(--line);color:var(--ink)}.catalog-btn.delete{border:0;font-weight:500;background:none}
 .catalog-empty{font-size:14px;color:var(--muted);background:none;border:0}
 .quote-line{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0}.quote-line strong{font-weight:600}.quote-line small{font-size:13px;color:var(--muted)}.quote-line .line-finance-row,.line-actions,.line-actions button{font-size:13px}.quote-line .line-finance-row strong{font-size:14px}
 .empty-state p{font-size:14px;color:var(--muted)}.internal-stats>div,.internal-stats>div:nth-child(3){background:var(--soft-2)}.internal-stats span{font-size:13px;color:var(--muted)}.internal-stats strong{font-size:16px}

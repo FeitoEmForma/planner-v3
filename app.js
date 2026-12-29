@@ -1681,7 +1681,7 @@ $('calculatorEditHint').textContent='Este pedido tem itens detalhados. Para muda
   function applyTheme(theme){
     document.documentElement.dataset.theme=theme;
     $('themeToggle').querySelector('span:last-child').textContent=theme==='dark'?'Usar tema claro':'Usar tema escuro';
-    document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#101713':'#12382d';
+    document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#000000':'#f5f5f7';
     try{const frame=$('calculatorFrame').contentDocument;if(frame?.documentElement)frame.documentElement.dataset.theme=theme;}catch(_){}
   }
   function init(){

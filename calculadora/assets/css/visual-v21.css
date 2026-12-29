@@ -1,0 +1,24 @@
+/* Calculadora, visual V21. Carregado depois de visual-v18.css; a proposta impressa não é alterada. */
+@font-face{font-family:"Inter FEF";src:url("../../../fontes/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#6e6e73;--muted-2:#717177;--line:#e3e3e8;--line-2:#ededf1;--field:#d2d2d7;--soft:#e4f3eb;--soft-2:#f5f5f7;--soft-3:#fafafc;--fill:#e8e8ed;--column:#ebebef;--hover-line:#b9b9c0;--primary:#12754d;--primary-ink:#0f6843;--ok:#0f6843;--ok-bg:#e1f4e9;--warn:#8f5200;--warn-bg:#fdf0db;--danger:#c0322b;--danger-bg:#fdeae8;--radius:20px;--lift:0 1px 2px #0000000a,0 12px 32px #00000014;--orange:#12754d;--orange-dark:#0f6843;--blue:#12754d;--navy:#1d1d1f;--ease:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=dark]{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--muted-2:#98989f;--line:#2f2f33;--line-2:#29292c;--field:#48484c;--soft:#15352a;--soft-2:#2a2a2d;--soft-3:#232326;--fill:#2a2a2d;--column:#121214;--hover-line:#5c5c62;--primary:#1c8154;--primary-ink:#6fd6a4;--ok:#7fdcae;--ok-bg:#15352a;--warn:#f2bd70;--warn-bg:#3a2a12;--danger:#ff9a92;--danger-bg:#411f1d;--lift:0 0 0 1px #ffffff14,0 16px 40px #000;--orange:#6fd6a4;--blue:#6fd6a4}
+body,button,input,select,textarea{font-family:-apple-system,"SF Pro Text","Inter FEF",Inter,"Segoe UI",sans-serif!important;letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+.embedded-nav{width:fit-content;max-width:calc(100% - 16px);gap:2px;padding:3px;border:0;border-radius:13px;background:var(--fill)}
+.embedded-nav [data-tab]{border:0;border-radius:10px;padding:8px 16px;color:var(--ink)}
+.embedded-nav [data-tab].active,.embedded-nav [data-tab][aria-current=page]{background:var(--surface)!important;box-shadow:0 1px 3px #0000001f}[data-theme=dark] .embedded-nav [data-tab].active{background:#505055!important}
+.page-head h1{font-size:26px;letter-spacing:-.025em;font-weight:700}.page-head p{font-size:15px}
+.surface,.catalog-card,.wa-preview{border:0;border-radius:20px}.surface{padding:24px}.surface-header h2,.surface h2{font-size:19px;letter-spacing:-.018em}.catalog-card{background:var(--soft-2);padding:18px}[data-theme=dark] .catalog-card{background:var(--soft-2)}
+.section-counter.numbered b{background:var(--ink);color:var(--surface);border-radius:50%}
+.field input,.field select,.field textarea,.field .input-unit,.field input[type=number],.field .input-unit:has(input[type=number]),.product-picker select,.category-form input{border-radius:12px}
+.field input:focus,.field select:focus,.field textarea:focus,.field .input-unit:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 20%,transparent)}
+.price-card{background:#1d1d1f;border-radius:24px;padding:28px}[data-theme=dark] .price-card{background:#1c1c1e;border:0}.price-big{font-size:48px;letter-spacing:-.04em}
+.price-card .price-header,.price-card .price-secondary,.price-card .price-caption,.price-card .price-metrics span,.scenario-title,.scenarios span{color:#b4b4ba}
+.price-caption{letter-spacing:0;text-indent:0}.scenarios button{border-radius:14px}.scenarios button[aria-pressed=true]{color:#1d1d1f}
+.btn,.catalog-btn,.price-card .catalog-save-calc,.catalog-edit-banner button{border-radius:980px;transition:background .2s,transform .2s var(--ease)}.btn:active,.catalog-btn:active{transform:scale(.97)}
+.btn-orange{color:#1d1d1f}.btn-dark,.catalog-btn.primary,[data-theme=dark] .btn-dark{background:var(--primary);border-color:transparent;color:#fff}.btn-whatsapp{background:var(--primary)}
+.btn-outline,.catalog-btn.subtle,[data-theme=dark] .btn-outline{background:var(--fill);border-color:transparent;color:var(--ink)}.catalog-card .catalog-btn.subtle{background:var(--surface)}
+.catalog-tag,.catalog-tag.secondary,.channel-chip{border-radius:980px;padding:4px 10px}.catalog-card .catalog-tag{background:var(--surface)}
+.catalog-category-manager,.explain-formula,.subfields{border-radius:16px}.subfields{background:var(--soft-2)}
+@media(max-width:850px){.page-head{align-items:flex-start}.embedded-nav{max-width:calc(100% - 32px)}}
+@media(max-width:560px){.surface{padding:18px}.price-big{font-size:40px}.embedded-nav [data-tab]{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

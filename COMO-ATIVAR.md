@@ -19,6 +19,7 @@ Para voltar atrás, publique de novo os arquivos que você guardou. Antes disso,
 - **Clicar em um pedido** abre a ficha com total, quanto foi pago e quanto falta. Dá para registrar um pagamento ali mesmo, com opção de desfazer.
 - **Pedidos cadastrados** tem abas (em orçamento, em produção, a receber, finalizados, stand-by) e colunas Total, Pago e Falta, que podem ser ordenadas.
 - **Financeiro** mostra quem falta pagar. **Estoque** tem busca, entrada ou saída rápida e lista de compras.
+- **Visual**: letra Inter (incluída em `fontes/`), fundo neutro, cartões e botões arredondados. O arquivo que define essa aparência é `visual-v21.css`.
 - **Tema claro ou escuro**: botão no fim do menu. A escolha fica salva em cada aparelho.
 - **Celular**: a tela não fica mais reduzida a 75%.
 - **Backup**: restaurar adiciona apenas o que falta. Registros atuais não são alterados.
